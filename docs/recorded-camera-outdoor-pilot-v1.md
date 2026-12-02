@@ -91,3 +91,45 @@ day tests repeatability; no biomechanical claim follows from one good clip.
 
 No clinical, fatigue, injury, muscle activation or physical qualification
 claims in this slice. Preserve evidence and private-data governance.
+
+
+## Frame indexing and first-look contact sheet (implemented after intake)
+
+Use a short original MP4 or MOV, with FFmpeg installed. Keep output in a private
+directory outside the public repository.
+
+```sh
+python -m motionos.recorded_frame_index "/path/to/clip.mp4" \
+  --flight-mode hover --sample-hz 5 > /path/to/private/frame-index.json
+
+python -m motionos.recorded_clip_preview "/path/to/clip.mp4" \
+  --flight-mode hover --output /path/to/private/preview.html
+```
+
+Open the HTML in any local browser. It is a self-contained contact sheet with
+up to 12 evenly selected native frames, timestamps relative to the first
+decoded PTS, raw native PTS and frame identifiers. It reports observed frame
+span, count and largest timestamp gap. FFmpeg showinfo must agree with the
+indexed native PTS and timebase before any thumbnail is presented. The original
+digest is reverified after processing. No uploaded footage, browser network
+dependencies, pose inference, activity recognition or metric geometry.
+
+The frame index refuses missing/non-increasing native PTS rather than inventing
+them from nominal FPS. An irregular PTS step is not automatically a dropped
+frame. The sample plan selects nearest real frames within half a target period,
+deduplicates them, and reports missed targets. The pilot limits are 120 seconds,
+2 GiB and 30,000 decoded frames; subprocess timeout and post-capture size checks
+are pragmatic local safeguards, not a hardened sandbox for hostile media.
+Thumbnails are not a video player; relative PTS is not a verified browser seek
+mapping. Rotation/variable-rate footage still needs real-device testing.
+
+Run the targeted tests:
+
+```sh
+python -m pytest -q tests/test_recorded_camera_intake.py \
+  tests/test_recorded_frame_index.py tests/test_recorded_clip_preview.py
+```
+
+The generated MP4 integration tests require FFmpeg and ffprobe; without them
+these tests skip. The next vertical slice is sampled person detection and
+visibility, source-local pose overlay, episode proposal/review, then comparison.
