@@ -1,0 +1,93 @@
+# MotionOS recorded-camera intake and outdoor first-light pilot
+
+Status: intake metadata implementation only; no physical or pose qualification.
+Companion to roadmap PR #146. Keep the existing fixed-camera workflow unchanged.
+
+## Product hypothesis
+
+A recreational athlete should get value from an existing clip before purchasing
+hardware or committing to structured sessions. Import, preview, discover attempts,
+compare two attempts, and export a useful replay. Research mode is opt-in.
+The persistent movement model, not generic chat or search, is the product.
+
+## First implementation
+
+Install FFmpeg/ffprobe and the existing editable Python package. Run locally:
+
+```sh
+python -m motionos.recorded_camera_intake /path/to/original.mp4 --flight-mode hover
+```
+
+The command prints a JSON receipt; it does not alter, upload, or copy the video.
+Save stdout to a private derived-artifact location, never over the source file.
+The receipt binds the original bytes to SHA-256 and records selected stream
+metadata, rational frame rates, native stream timebase and start PTS when
+present, rotation metadata and reported container duration. Missing values
+remain null. Flight mode is user-declared, not telemetry. Source paths and GPS
+metadata are deliberately excluded from the receipt.
+
+This is not a native per-frame PTS index, video decode verification, camera
+trajectory, intrinsics calibration, clock alignment or pose reconstruction.
+Even hover mode is treated as unknown/moving. No Watch is required.
+
+## Capture pilot: 10–15 minutes of activity
+
+Use an open permitted area, check airspace/site restrictions, maintain safe
+separation from people and animals, and follow applicable flight rules. Stop
+the activity if necessary to supervise the drone safely. A fixed phone camera
+is the alternative when solo flight is unsafe or not permitted.
+
+- Standard SDR 4K60 where the selected camera/mode supports it; use 1080p60
+  if storage is constrained. Preserve original files and native time.
+- Start with a 20–30 second full-body hover clip: ordinary stance, a few
+  comfortable movements, then a stationary pose. Keep hands and feet visible.
+- Record two or three short attempts of a familiar activity with a consistent
+  angle and distance, approximately 20–40 seconds each.
+- Record one short side-track or follow clip only if safe and permitted.
+- Optional orbit: separate visual reconstruction test, not simultaneous
+  calibrated multiview. Avoid extreme overhead angles initially.
+- Optional Watch recording: clear shared arm-motion landmarks while safely
+  stationary at start/end; add a middle landmark for long clips. Review actual
+  correspondence rather than trusting device wall clocks.
+- Import original files via desktop transfer or original export, not a
+  transcoded social-media copy. Never publish identifiable footage in this repo.
+- Record activity, stance (if relevant), mode, approximate conditions and
+  one subjective note. No compulsory annotation during movement.
+
+Retain successful and unsuccessful attempts. The same protocol on another
+day tests repeatability; no biomechanical claim follows from one good clip.
+
+## Delivery sequence
+
+1. Native decoded PTS index and rotation/crop-aware thumbnails; test VFR,
+   corrupt clips, duplicate sources, missing timestamps, and orientation.
+2. Low-cost person tracking, visibility and attempt segmentation; decline
+   unsupported frames, identity swaps or clipped joints. Compare with manually
+   annotated attempts and preserve frame coverage.
+3. Source-local overlay and scrubber; reuse Action 4 replay conventions
+   without assuming fixed camera or required Watch.
+4. Moving-camera experiments: benchmark GVHMR and WHAM against simultaneous
+   fixed-camera recordings, then assess scale, gravity, drift, foot sliding and
+   camera motion. Do not treat background motion on grass as reliable SLAM.
+5. Comparison experience: align repeated same-task attempts by movement phase;
+   show source evidence, context, missingness and uncertainty. Provide optional
+   synchronized Watch timeline only after reviewed native-time alignment.
+6. Optional private coach/AI access: typed metric exports and source intervals,
+   rather than reanalyzing all raw media for every question.
+
+## Release gates (proposed product targets)
+
+- One real drone clip imports without Watch or a 120-second Indo Board run.
+- Original bytes unchanged; repeat import has the same source digest.
+- First replay works with no research forms, without hallucinated pose when
+  the person is absent, and with exact source timestamp seeking.
+- Users can compare two attempts and explain one useful difference.
+- Measure upload/transfer, compute time, failure rate and return usage; target
+  at most 3 interactions after selecting a clip, and a preview within 60 s for
+  a 30 s clip on a declared benchmark machine, not an asserted current SLA.
+- Pilot with 5–10 consenting recreational athletes before expanding scope:
+  compare against ordinary video review and generic multimodal AI. Evaluate
+  task completion, repeat use and claim accuracy, not just visual appeal.
+
+No clinical, fatigue, injury, muscle activation or physical qualification
+claims in this slice. Preserve evidence and private-data governance.
