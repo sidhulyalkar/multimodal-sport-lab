@@ -25,9 +25,11 @@ def _probe(path: Path) -> dict[str, Any]:
             [
                 "ffprobe", "-v", "error", "-protocol_whitelist", "file",
                 "-select_streams", "V:0", "-show_entries",
-                "stream=index,codec_name,width,height,time_base,start_pts,duration_ts,"
-                "avg_frame_rate,r_frame_rate:stream_side_data=rotation:"
-                "stream_tags=rotate:format=duration,format_name",
+                (
+                    "stream=index,codec_name,width,height,time_base,start_pts,duration_ts,"
+                    "avg_frame_rate,r_frame_rate:stream_side_data=rotation:"
+                    "stream_tags=rotate:format=duration,format_name"
+                ),
                 "-of", "json", str(path),
             ],
             check=True,
@@ -44,7 +46,7 @@ def _probe(path: Path) -> dict[str, Any]:
     except json.JSONDecodeError as exc:
         raise ValueError("invalid ffprobe metadata") from exc
     if not isinstance(data, dict):
-        raise ValueError("invalid ffprobe metadata")
+        raise ValueError("invalid ffprobe metadata")  # noqa: TRY004 -- malformed external data
     return data
 
 
@@ -66,7 +68,7 @@ def build_recorded_camera_receipt(
         raise ValueError("expected one selected playable video stream")
     stream = streams[0]
     if not isinstance(stream, dict):
-        raise ValueError("invalid video stream metadata")
+        raise ValueError("invalid video stream metadata")  # noqa: TRY004 -- malformed external data
     for field in ("width", "height"):
         value = stream.get(field)
         if type(value) is not int or value <= 0:
