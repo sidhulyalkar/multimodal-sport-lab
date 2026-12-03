@@ -20,7 +20,11 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install --upgrade pip
-      - run: pip install -e '.[dev]'
+      - name: Install FFmpeg for recorded video integration tests
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -e '.[dev,video]'
+      - run: python -c 'import cv2; print(cv2.__version__)'
+      - run: ffprobe -version
       - run: ruff check .
       - run: pytest -q
 
