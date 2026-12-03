@@ -171,3 +171,35 @@ benchmark a modern pose model, and compare against manual video review.
 
 CI now installs FFmpeg and the optional video extra to exercise generated
 MP4 and empty-scene integration tests. No physical footage qualification yet.
+
+
+## One-command Movement Explorer
+
+The previous screening revision dce222d passed CI run 47013438686: 306
+Python tests, Ruff, replay UI, shared Swift tests and both Apple host builds.
+That result applies to the previous revision only.
+
+Run the new visual review directly from the original local video:
+
+```sh
+python -m pip install -e '.[dev,video]'
+mkdir -p "$HOME/MotionOSReviews"
+python -m motionos.recorded_movement_review "/path/to/original.mp4" \
+  --flight-mode hover --output "$HOME/MotionOSReviews/first-review.html"
+```
+
+Open the resulting HTML in a local browser (on macOS, use
+`open "$HOME/MotionOSReviews/first-review.html"`). Use a new output filename
+on each run; the CLI deliberately refuses overwriting existing files.
+The report shows all sampled images, detector boxes that can be toggled,
+framed/needs-review filters, native timestamp links and candidate windows.
+The sampled timeline is ordinal, not proportional to time. It does not
+seek or play the original video. The same bytes are reused for detection
+and rendering, with each sample's JPEG hash verified. No additional decode
+pass or browser network access is required. The report itself contains
+private images and should remain outside this public repository.
+
+Next qualification: run the new full CI, inspect the HTML on desktop and
+mobile with a real hover clip, then measure sample recall and latency against
+manual annotations. Modern pose estimation and same-task comparison remain
+separate work; no attempt recognition, tracking or biomechanics claims.
