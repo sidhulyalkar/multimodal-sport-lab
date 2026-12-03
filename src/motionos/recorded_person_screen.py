@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from fractions import Fraction
 from pathlib import Path
@@ -85,7 +86,9 @@ def candidate_windows(
     return windows
 
 
-def build_person_screen(source: str | Path, *, flight_mode: str = "unknown") -> dict[str, Any]:
+def _screen_with_images(
+    source: str | Path, *, flight_mode: str = "unknown"
+) -> tuple[dict[str, Any], list[bytes]]:
     try:
         import cv2
         import numpy as np
@@ -126,6 +129,7 @@ def build_person_screen(source: str | Path, *, flight_mode: str = "unknown") -> 
             "pts": timestamp,
             **sample,
             "detector_margin": weights,
+            "sample_image_sha256": hashlib.sha256(image).hexdigest(),
         })
     digest, size = file_sha256(path)
     if digest != report["source_video"]["sha256"] or size != report["source_video"]["byte_count"]:
@@ -156,7 +160,12 @@ def build_person_screen(source: str | Path, *, flight_mode: str = "unknown") -> 
             "occlusion, activity labels, pose, or biomechanics qualification. "
             "Detector margins are not calibrated probabilities."
         ),
-    }
+    }, images
+
+
+def build_person_screen(source: str | Path, *, flight_mode: str = "unknown") -> dict[str, Any]:
+    report, _ = _screen_with_images(source, flight_mode=flight_mode)
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
