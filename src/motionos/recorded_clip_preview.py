@@ -28,12 +28,14 @@ def _select_indices(indices: list[int]) -> list[int]:
 
 def _extract(
     source: Path, stream_index: int, indices: list[int], expected: list[int],
-    time_base: Fraction,
+    time_base: Fraction, *, max_side: int = 320,
 ) -> list[bytes]:
+    if not 64 <= max_side <= 960:
+        raise ValueError("unsupported thumbnail resolution")
     expression = "+".join(f"eq(n\\,{i})" for i in indices)
     filters = (
         f"select={expression},showinfo,"
-        "scale=320:320:force_original_aspect_ratio=decrease"
+        f"scale={max_side}:{max_side}:force_original_aspect_ratio=decrease"
     )
     with tempfile.TemporaryDirectory(prefix="motionos-preview-") as folder:
         target = Path(folder) / "frame-%03d.jpg"
