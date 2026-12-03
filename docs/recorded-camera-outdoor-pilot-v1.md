@@ -133,3 +133,41 @@ python -m pytest -q tests/test_recorded_camera_intake.py \
 The generated MP4 integration tests require FFmpeg and ffprobe; without them
 these tests skip. The next vertical slice is sampled person detection and
 visibility, source-local pose overlay, episode proposal/review, then comparison.
+
+
+## Sampled person screening (experimental baseline)
+
+Install the optional video extra, then run the new module:
+
+```sh
+python -m pip install -e '.[dev,video]'
+python -m motionos.recorded_person_screen "/path/to/clip.mp4" \
+  --flight-mode hover > /path/to/private/person-screen.json
+```
+
+This uses OpenCV's local default HOG/SVM pedestrian detector at approximately
+1 Hz, at most 120 sampled frames, and a maximum image side of 960 pixels.
+It reuses source-PTS-verified frame extraction and rechecks the source digest.
+No model download, Watch connection or remote processing is required.
+The detector is a deliberately simple baseline, expected to be unreliable
+for overhead views, unusual poses, small subjects and equipment occlusion.
+Its output is not a calibrated confidence probability.
+
+Framing labels distinguish no detection, multiple candidates, edge proximity,
+small candidates, unsupported dimensions and a single framed candidate.
+A single candidate is not proof of full-body visibility, identity or accuracy.
+The report groups at least three consecutive suitable samples, splitting at
+rejected observations or gaps over 1.5 seconds. The last sample can be omitted
+by the 120-sample cap; inspect the actual sample list. These intervals are
+candidate review windows, not athletic attempts or uninterrupted tracks.
+
+Before adopting a stronger detector, annotate a small held-out set of original
+drone clips across hover, side-track and follow views, including empty scenes,
+bystanders, cropped limbs, overhead views and fast motion. Report per-view
+detection precision/recall, ambiguous frames, identity switches for future
+tracking, and latency. Do not tune and evaluate on the same footage.
+Next: render review-window overlays, implement a model-neutral pose adapter,
+benchmark a modern pose model, and compare against manual video review.
+
+CI now installs FFmpeg and the optional video extra to exercise generated
+MP4 and empty-scene integration tests. No physical footage qualification yet.
