@@ -7,6 +7,7 @@ import bisect
 import json
 import subprocess
 from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -97,7 +98,7 @@ def index_frames(
             missed += 1
         elif not chosen or best != chosen[-1]:
             chosen.append(best)
-    gaps = [b - a for a, b in zip(pts_values, pts_values[1:])]
+    gaps = [b - a for a, b in pairwise(pts_values)]
     return {
         "time_base": str(tick),
         "first_pts": start,
