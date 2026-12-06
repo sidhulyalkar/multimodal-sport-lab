@@ -15,6 +15,8 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 mcap = ["mcap>=1.2"]
+video = ["opencv-python-headless>=4.8,<5"]
+pose = ["mediapipe>=0.10,<0.11", "Pillow>=10", "numpy>=1.26"]
 
 [project.scripts]
 motionos = "motionos.cli:main"
