@@ -203,3 +203,52 @@ Next qualification: run the new full CI, inspect the HTML on desktop and
 mobile with a real hover clip, then measure sample recall and latency against
 manual annotations. Modern pose estimation and same-task comparison remain
 separate work; no attempt recognition, tracking or biomechanics claims.
+
+
+## Sampled pose explorer
+
+Previous review head eed35c1 passed all three workflows (311 Python tests,
+Ruff, replay UI, shared Swift and both Apple host builds) in run 47015203224.
+
+The next slice introduces a backend protocol, canonical 33 named landmark
+layout, explicit normalized display-image coordinates, per-frame image hashes,
+and a local MediaPipe Tasks IMAGE backend. Source PTS and source byte hashes
+are retained. The exact task model bytes are hashed and passed to the backend.
+The HOG detector is not a prerequisite for pose analysis. Multiple detected
+poses, nonfinite/out-of-frame coordinates and absent/low visibility or presence
+scores are withheld, not imputed. A single proposal does not establish identity.
+The 0.5 score gate is a preliminary heuristic, not calibrated uncertainty.
+
+Use a fresh Python 3.11/3.12 virtual environment for the optional pose extra
+to avoid conflicting OpenCV distributions. FFmpeg remains required. Obtain
+a trusted Pose Landmarker Lite or Full .task model via the official Google
+documentation (https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker);
+keep model and source media outside this public repo. No automatic model
+download is performed by MotionOS.
+
+```sh
+python3 -m venv .venv-pose
+source .venv-pose/bin/activate
+python -m pip install -e '.[dev,pose]'
+mkdir -p "$HOME/MotionOSReviews"
+python -m motionos.recorded_pose_review "/path/to/clip.mp4" \
+  --model "/path/to/pose_landmarker_full.task" --sample-hz 2 \
+  --output "$HOME/MotionOSReviews/pose-review.html"
+```
+
+Use recorded_pose with the same source/model/sample arguments (without
+--output) to emit JSON. Run recorded_pose_review for self-contained HTML with
+toggleable skeletal lines, native timestamps, and accepted landmark counts.
+Both commands use the source-verified frame extraction path and independently
+process each sample. The default 2 Hz is for inspection, not dynamic analysis;
+1–10 Hz is supported with a 300 sample budget. Shorten clips or lower the rate
+when that budget is exceeded. Existing 120-second/2-GiB intake limits apply.
+
+The authored fixture-backend tests exercise abstention, invalid landmarks,
+native PTS, image binding and generated MP4-to-HTML flow. These do not qualify
+actual MediaPipe inference, accuracy, browser rendering or speed. First
+physical gate: run the actual Lite and Full model on original drone/phone
+clips; inspect overlays and manually annotate a held-out selection for joint
+visibility, localization error, detection recall, and compute latency. No
+continuous identity tracking, 3D, cross-session comparisons, physiological
+inferences or movement scores are established by this slice.
