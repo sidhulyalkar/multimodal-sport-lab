@@ -150,3 +150,5 @@ Use `scripts/process_calibration_run.sh` to inspect incomplete runs and
 `scripts/finalize_m0_run.sh` only when attempting strict physical closure.
 The finalizer produces `m0-closure-receipt.json` and fails until every
 physical qualification and provenance dependency is satisfied.
+
+See the [local field profile and weekend ski pilot](docs/field-profile.md) for marked activity reports.

@@ -344,6 +344,9 @@ def _parser() -> argparse.ArgumentParser:
     reviewed_labels.add_argument("output_labels")
     reviewed_labels.add_argument("output_receipt")
 
+    field = sub.add_parser("field-profile", help="Summarize marked local sport sessions")
+    field.add_argument("sessions", nargs="+")
+
     personal_baseline = sub.add_parser(
         "build-personal-movement-baseline",
         help=(
@@ -860,6 +863,16 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
         )
         print(path)
+        return 0
+
+    if args.command == "field-profile":
+        from .field_profile import field_profile
+
+        try:
+            report = field_profile(args.sessions)
+        except (ValueError, KeyError, TypeError, OSError) as error:
+            raise SystemExit(f"Invalid field evidence: {error}") from error
+        print(json.dumps(report, indent=2, allow_nan=False))
         return 0
 
     if args.command == "inspect":
